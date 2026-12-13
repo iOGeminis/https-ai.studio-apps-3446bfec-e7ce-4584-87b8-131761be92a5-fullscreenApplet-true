@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProbeLog(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.url is string && data.url.size() >= 1 && data.url.size() <= 512 &&
+        data.method in ['GET', 'HEAD'] &&
+        data.statusCode is int && data.statusCode >= 0 && data.statusCode <= 999 &&
+        data.statusMessage is string && data.statusMessage.size() <= 120 &&
+        data.httpProtocol is string && data.httpProtocol.size() <= 32 &&
+        data.latencyMs is int && data.latencyMs >= 0 && data.latencyMs <= 600000 &&
+        data.selfSignedBypass is bool &&
+        (!('tlsVersion' in data) || (data.tlsVersion is string && data.tlsVersion.size() <= 32)) &&
+        (!('cipherSuite' in data) || (data.cipherSuite is string && data.cipherSuite.size() <= 128)) &&
+        (!('certSubject' in data) || (data.certSubject is string && data.certSubject.size() <= 512)) &&
+        (!('certIssuer' in data) || (data.certIssuer is string && data.certIssuer.size() <= 512)) &&
+        (!('certSha256' in data) || (data.certSha256 is string && data.certSha256.size() <= 128));
+    }
+
+    function isValidSavedBlueprint(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.port is int && data.port >= 1 && data.port <= 65535 &&
+        data.commonName is string && data.commonName.size() >= 1 && data.commonName.size() <= 128 &&
+        data.validityDays is int && data.validityDays >= 1 && data.validityDays <= 365 &&
+        data.rsaBits in [2048, 4096] &&
+        data.templateId is string && data.templateId.size() >= 1 && data.templateId.size() <= 64 &&
+        data.handlerMode in ['SIMPLE_HTTP', 'JSON_HEALTH'];
+    }
+
+    match /users/{userId}/probe_logs/{probeId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(probeId);
+      allow create: if isOwner(userId) &&
+        isValidId(probeId) &&
+        incoming().keys().hasAll([
+          'userId', 'url', 'method', 'statusCode', 'statusMessage',
+          'httpProtocol', 'latencyMs', 'selfSignedBypass', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'url', 'method', 'statusCode', 'statusMessage',
+          'httpProtocol', 'latencyMs', 'tlsVersion', 'cipherSuite',
+          'certSubject', 'certIssuer', 'certSha256', 'selfSignedBypass',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidProbeLog(incoming());
+
+      allow update: if isOwner(userId) &&
+        isValidId(probeId) &&
+        isValidProbeLog(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'url', 'method', 'statusCode', 'statusMessage', 'httpProtocol',
+          'latencyMs', 'tlsVersion', 'cipherSuite', 'certSubject',
+          'certIssuer', 'certSha256', 'selfSignedBypass', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(probeId);
+    }
+
+    match /users/{userId}/blueprints/{blueprintId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(blueprintId);
+      allow create: if isOwner(userId) &&
+        isValidId(blueprintId) &&
+        incoming().keys().hasAll([
+          'userId', 'name', 'port', 'commonName', 'validityDays',
+          'rsaBits', 'templateId', 'handlerMode', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'name', 'port', 'commonName', 'validityDays',
+          'rsaBits', 'templateId', 'handlerMode', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidSavedBlueprint(incoming());
+
+      allow update: if isOwner(userId) &&
+        isValidId(blueprintId) &&
+        isValidSavedBlueprint(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'port', 'commonName', 'validityDays', 'rsaBits',
+          'templateId', 'handlerMode', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(blueprintId);
+    }
+  }
+}

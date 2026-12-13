@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">SandboxTLS</string>
+    <string name="nav_probe">Probe</string>
+    <string name="nav_sandbox">Sandbox</string>
+    <string name="nav_blueprint">Blueprint</string>
+
+    <string name="hero_title">HTTPS Sandbox &amp; TLS Lab</string>
+    <string name="hero_subtitle">Inspect live TLS certificates, deploy self-signed Python servers on port 8443, and verify E2B proxy endpoints.</string>
+
+    <string name="auth_title">Sign in to SandboxTLS</string>
+    <string name="auth_subtitle">Sync your TLS certificate probe logs and E2B HTTPS sandbox blueprints securely across devices.</string>
+    <string name="auth_google_cta">Sign in with Google</string>
+    <string name="auth_sign_out">Sign out</string>
+
+    <string name="probe_url_label">HTTPS Target URL</string>
+    <string name="probe_url_placeholder">https://8443-sandbox-id.e2b.app</string>
+    <string name="probe_run_cta">Run Probe</string>
+    <string name="probe_running_cta">Probing…</string>
+    <string name="probe_allow_self_signed">Trust self-signed X.509 cert</string>
+    <string name="probe_allow_self_signed_desc">Bypass CA chain validation for this diagnostic request only</string>
+    <string name="probe_quick_presets">Quick Endpoints</string>
+    <string name="probe_empty_title">Ready to inspect TLS &amp; HTTP</string>
+    <string name="probe_empty_desc">Enter an E2B proxy URL or any HTTPS endpoint to inspect the negotiated TLS version, X.509 certificate fingerprint, headers, and response body.</string>
+
+    <string name="sandbox_title">E2B HTTPS Pipeline</string>
+    <string name="sandbox_provision_cta">Launch HTTPS Sandbox</string>
+    <string name="sandbox_terminate_cta">Terminate Sandbox</string>
+    <string name="sandbox_probe_active_cta">Probe Proxy URL</string>
+    <string name="sandbox_key_missing_title">E2B API Key Not Configured</string>
+    <string name="sandbox_key_missing_desc">To provision live cloud sandboxes directly from this device, set E2B_API_KEY in the AI Studio Secrets panel and rebuild. You can still inspect any running HTTPS URL in Probe or copy generated scripts in Blueprint.</string>
+
+    <string name="blueprint_title">Server &amp; SDK Blueprint</string>
+    <string name="blueprint_copy_all">Copy Full Script</string>
+    <string name="blueprint_save_cloud">Save to Cloud</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+</resources>

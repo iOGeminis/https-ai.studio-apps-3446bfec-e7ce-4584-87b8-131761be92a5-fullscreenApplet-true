@@ -1,0 +1,6 @@
+{
+  "name": "SandboxTLS",
+  "description": "Provision E2B HTTPS sandboxes, inspect live TLS certificates, and generate self-signed Python server blueprints.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
