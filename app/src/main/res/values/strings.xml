@@ -28,6 +28,16 @@
     <string name="sandbox_probe_active_cta">Probe Proxy URL</string>
     <string name="sandbox_key_missing_title">E2B API Key Not Configured</string>
     <string name="sandbox_key_missing_desc">To provision live cloud sandboxes directly from this device, set E2B_API_KEY in the AI Studio Secrets panel and rebuild. You can still inspect any running HTTPS URL in Probe or copy generated scripts in Blueprint.</string>
+    <string name="decision_principle_title">Decision principle</string>
+    <string name="decision_principle_message">Consider the common good with every choice. Make room for flexible, tolerant alternatives when harm may occur, and favor outcomes that are reliable and trustworthy.</string>
+    <string name="sandbox_launch_confirmation_title">Before creating a sandbox</string>
+    <string name="sandbox_launch_confirmation_message">Impact: this provisions cloud resources in your E2B account and starts an HTTPS server, which may use account resources. Alternative: review or copy the blueprint without launching a cloud sandbox.</string>
+    <string name="sandbox_launch_confirmation_confirm">Create sandbox</string>
+    <string name="sandbox_terminate_confirmation_title">Before terminating the sandbox</string>
+    <string name="sandbox_terminate_confirmation_message">Impact: this permanently stops the cloud sandbox and its server; active work may be lost. Alternative: keep it running to continue testing or copy its URL first.</string>
+    <string name="sandbox_terminate_confirmation_confirm">Terminate</string>
+    <string name="sandbox_terminate_confirmation_dismiss">Keep sandbox</string>
+    <string name="cancel">Cancel</string>
 
     <string name="blueprint_title">Server &amp; SDK Blueprint</string>
     <string name="blueprint_copy_all">Copy Full Script</string>

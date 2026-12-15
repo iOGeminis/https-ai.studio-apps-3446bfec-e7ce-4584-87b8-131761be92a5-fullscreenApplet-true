@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -36,7 +37,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -62,11 +68,64 @@ fun SandboxScreen(
   onCopyUrl: (String, String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  var showLaunchConfirmation by remember { mutableStateOf(false) }
+  var sandboxPendingTermination by remember { mutableStateOf<ActiveSandbox?>(null) }
+
+  if (showLaunchConfirmation) {
+    AlertDialog(
+      onDismissRequest = { showLaunchConfirmation = false },
+      title = { Text(stringResource(R.string.sandbox_launch_confirmation_title)) },
+      text = { Text(stringResource(R.string.sandbox_launch_confirmation_message)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            showLaunchConfirmation = false
+            onLaunchSandbox()
+          },
+        ) {
+          Text(stringResource(R.string.sandbox_launch_confirmation_confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showLaunchConfirmation = false }) {
+          Text(stringResource(R.string.cancel))
+        }
+      },
+    )
+  }
+
+  sandboxPendingTermination?.let { sandbox ->
+    AlertDialog(
+      onDismissRequest = { sandboxPendingTermination = null },
+      title = { Text(stringResource(R.string.sandbox_terminate_confirmation_title)) },
+      text = { Text(stringResource(R.string.sandbox_terminate_confirmation_message)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            sandboxPendingTermination = null
+            onTerminateSandbox(sandbox)
+          },
+        ) {
+          Text(stringResource(R.string.sandbox_terminate_confirmation_confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { sandboxPendingTermination = null }) {
+          Text(stringResource(R.string.sandbox_terminate_confirmation_dismiss))
+        }
+      },
+    )
+  }
+
   LazyColumn(
     modifier = modifier.fillMaxSize(),
     contentPadding = PaddingValues(16.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
+    item {
+      DecisionPrincipleCard()
+    }
+
     item {
       Card(
         shape = MaterialTheme.shapes.large,
@@ -133,7 +192,7 @@ fun SandboxScreen(
           when (val ui = state.sandboxUiState) {
             SandboxUiState.Ready -> {
               Button(
-                onClick = onLaunchSandbox,
+                onClick = { showLaunchConfirmation = true },
                 enabled = state.isE2bKeyConfigured,
                 modifier =
                   Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("launch_sandbox_button"),
@@ -162,7 +221,7 @@ fun SandboxScreen(
                 sandbox = ui.sandbox,
                 responsePreview = ui.lastResponsePreview,
                 onProbe = { onProbeActiveSandbox(ui.sandbox) },
-                onTerminate = { onTerminateSandbox(ui.sandbox) },
+                onTerminate = { sandboxPendingTermination = ui.sandbox },
                 onCopyUrl = { onCopyUrl("Sandbox HTTPS URL", ui.sandbox.publicUrl) },
               )
             }
@@ -196,6 +255,29 @@ fun SandboxScreen(
 
     items(state.pipelineStages, key = { it.id }) { stage ->
       PipelineStageCard(stage = stage)
+    }
+  }
+}
+
+@Composable
+private fun DecisionPrincipleCard() {
+  Card(
+    shape = MaterialTheme.shapes.large,
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Text(
+        text = stringResource(R.string.decision_principle_title),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+      )
+      Text(
+        text = stringResource(R.string.decision_principle_message),
+        style = MaterialTheme.typography.bodyMedium,
+      )
     }
   }
 }
